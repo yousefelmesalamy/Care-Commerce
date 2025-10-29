@@ -1,0 +1,299 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Pre-Order: {{ product.name }} - MEDUSA STORE{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+    .preorder-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #e4e4e7;
+    }
+
+    .preorder-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+        color: #18181b;
+    }
+
+    .preorder-product-name {
+        font-size: 1.125rem;
+        color: #71717a;
+        margin-bottom: 1rem;
+    }
+
+    .preorder-price {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #18181b;
+    }
+
+    .preorder-info-box {
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin: 2rem 0;
+    }
+
+    .preorder-info-title {
+        font-weight: 600;
+        color: #92400e;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .preorder-info-text {
+        color: #92400e;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .preorder-form {
+        margin-top: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 500;
+        font-size: 0.875rem;
+        color: #18181b;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .form-input,
+    .form-textarea {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-family: inherit;
+        transition: border-color 0.2s;
+        background: white;
+        color: #18181b;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: #18181b;
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-error {
+        color: #991b1b;
+        font-size: 0.8125rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1rem;
+        background: #18181b;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 2rem;
+    }
+
+    .submit-btn:hover {
+        background: #27272a;
+    }
+
+    .cancel-link {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        color: #71717a;
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: color 0.2s;
+    }
+
+    .cancel-link:hover {
+        color: #18181b;
+    }
+
+    .product-preview {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .product-preview-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 0.25rem;
+        background: white;
+    }
+
+    .product-preview-info {
+        flex: 1;
+    }
+
+    .product-preview-name {
+        font-weight: 600;
+        font-size: 0.9375rem;
+        color: #18181b;
+        margin-bottom: 0.25rem;
+    }
+
+    .product-preview-price {
+        color: #71717a;
+        font-size: 0.875rem;
+    }
+
+    @media (max-width: 768px) {
+        .preorder-container {
+            padding: 2rem 1rem;
+        }
+
+        .preorder-title {
+            font-size: 1.5rem;
+        }
+
+        .preorder-price {
+            font-size: 1.25rem;
+        }
+    }
+        .preorder-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="preorder-container">
+        <!-- Header -->
+        <div class="preorder-header">
+            <h1 class="preorder-title">Pre-Order Request</h1>
+            <p class="preorder-product-name">{{ product.name }}</p>
+            <div class="preorder-price">EGP {{ product.get_discounted_price }}</div>
+        </div>
+
+        <!-- Product Preview -->
+        <div class="product-preview">
+            {% if product.get_main_image %}
+            <img src="{{ product.get_main_image.image.url }}" alt="{{ product.name }}" class="product-preview-image">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=80&h=80&fit=crop" alt="No image" class="product-preview-image">
+            {% endif %}
+            <div class="product-preview-info">
+                <div class="product-preview-name">{{ product.name }}</div>
+                <div class="product-preview-price">
+                    {% if product.category %}{{ product.category.name }}{% endif %}
+                    {% if product.brand %} • {{ product.brand.name }}{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="preorder-info-box">
+            <div class="preorder-info-title">
+                ⏰ Pre-Order Information
+            </div>
+            <p class="preorder-info-text">
+                This product is currently out of stock. By placing a pre-order, we'll contact you as soon as it becomes available. You'll be among the first to receive it.
+            </p>
+        </div>
+
+        <!-- Pre-Order Form -->
+        <form method="post" class="preorder-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}" class="form-label">Full Name *</label>
+                <input type="text"
+                       name="{{ form.name.name }}"
+                       id="{{ form.name.id_for_label }}"
+                       class="form-input"
+                       value="{{ form.name.value|default:'' }}"
+                       required>
+                {% if form.name.errors %}
+                    <span class="form-error">{{ form.name.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.address.id_for_label }}" class="form-label">Delivery Address *</label>
+                <textarea name="{{ form.address.name }}"
+                          id="{{ form.address.id_for_label }}"
+                          class="form-textarea"
+                          required>{{ form.address.value|default:'' }}</textarea>
+                {% if form.address.errors %}
+                    <span class="form-error">{{ form.address.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.phone_number.id_for_label }}" class="form-label">Phone Number *</label>
+                <input type="tel"
+                       name="{{ form.phone_number.name }}"
+                       id="{{ form.phone_number.id_for_label }}"
+                       class="form-input"
+                       value="{{ form.phone_number.value|default:'' }}"
+                       placeholder="+20 xxx xxx xxxx"
+                       required>
+                {% if form.phone_number.errors %}
+                    <span class="form-error">{{ form.phone_number.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.quantity.id_for_label }}" class="form-label">Quantity *</label>
+                <input type="number"
+                       name="{{ form.quantity.name }}"
+                       id="{{ form.quantity.id_for_label }}"
+                       class="form-input"
+                       value="{{ form.quantity.value|default:'1' }}"
+                       min="1"
+                       required>
+                {% if form.quantity.errors %}
+                    <span class="form-error">{{ form.quantity.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="submit-btn">Confirm Pre-Order</button>
+
+            <a href="{% url 'shop:product_detail' product.pk %}" class="cancel-link">← Back to Product</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

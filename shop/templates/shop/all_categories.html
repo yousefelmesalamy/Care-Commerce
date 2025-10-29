@@ -1,0 +1,395 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}All Categories - MEDUSA STORE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .categories-page {
+        padding: 4rem 0;
+    }
+
+    /* Page Header */
+    .page-header {
+        text-align: center;
+        margin-bottom: 4rem;
+        padding-bottom: 3rem;
+        border-bottom: 1px solid #e4e4e7;
+    }
+
+    .page-title {
+        font-size: 3rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        letter-spacing: -0.03em;
+        color: #18181b;
+    }
+
+    .page-subtitle {
+        font-size: 1.25rem;
+        color: #71717a;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    /* Categories Grid */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+        margin-bottom: 4rem;
+    }
+
+    .category-card {
+        position: relative;
+        height: 450px;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .category-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .category-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .category-card:hover .category-image {
+        transform: scale(1.08);
+    }
+
+    .category-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top,
+            rgba(0, 0, 0, 0.9) 0%,
+            rgba(0, 0, 0, 0.7) 40%,
+            rgba(0, 0, 0, 0.3) 70%,
+            transparent 100%);
+        padding: 3rem 2rem 2rem;
+        color: white;
+        transition: padding 0.3s ease;
+    }
+
+    .category-card:hover .category-overlay {
+        padding: 3.5rem 2rem 2.5rem;
+    }
+
+    .category-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .category-name {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .category-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .category-count {
+        font-size: 0.9375rem;
+        opacity: 0.95;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .category-count::before {
+        content: '•';
+        font-size: 1.25rem;
+    }
+
+    .category-description {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        margin-top: 0.75rem;
+    }
+
+    .category-card:hover .category-description {
+        opacity: 0.9;
+        max-height: 100px;
+    }
+
+    .category-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+    }
+
+    .category-card:hover .category-cta {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .category-cta::after {
+        content: '→';
+        font-size: 1.25rem;
+        transition: transform 0.2s ease;
+    }
+
+    .category-card:hover .category-cta::after {
+        transform: translateX(5px);
+    }
+
+    /* Featured Badge */
+    .featured-badge {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        background: white;
+        color: #18181b;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        z-index: 3;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 6rem 0;
+    }
+
+    .empty-icon {
+        width: 120px;
+        height: 120px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        font-size: 3rem;
+    }
+
+    .empty-title {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #18181b;
+        margin-bottom: 1rem;
+    }
+
+    .empty-description {
+        font-size: 1.125rem;
+        color: #71717a;
+        margin-bottom: 2rem;
+    }
+
+    .empty-action {
+        display: inline-block;
+        padding: 1rem 2.5rem;
+        background: #18181b;
+        color: white;
+        text-decoration: none;
+        border-radius: 0.375rem;
+        font-weight: 500;
+        transition: transform 0.2s;
+    }
+
+    .empty-action:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+        display: flex;
+        justify-content: center;
+        gap: 4rem;
+        padding: 3rem 0;
+        margin-top: 4rem;
+        border-top: 1px solid #e4e4e7;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #18181b;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #71717a;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .categories-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .categories-page {
+            padding: 3rem 0;
+        }
+
+        .page-header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .page-subtitle {
+            font-size: 1rem;
+        }
+
+        .categories-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .category-card {
+            height: 380px;
+        }
+
+        .category-name {
+            font-size: 1.5rem;
+        }
+
+        .stats-bar {
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .stat-item {
+            flex: 1 1 40%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .category-card {
+            height: 320px;
+        }
+
+        .category-overlay {
+            padding: 2rem 1.5rem 1.5rem;
+        }
+
+        .stats-bar {
+            gap: 1.5rem;
+        }
+
+        .stat-item {
+            flex: 1 1 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="categories-page">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Shop by Category</h1>
+            <p class="page-subtitle">Discover our curated collection of products organized into categories that make shopping effortless</p>
+        </div>
+
+        {% if categories %}
+        <!-- Categories Grid -->
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{% url 'shop:products_by_category' category.slug %}" class="category-card">
+                <!-- Category Image -->
+<img class="category-image"
+     src="{% if category.image %}{{ category.image.url }}{% else %}https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=900&fit=crop{% endif %}"
+     alt="{{ category.name }}">
+
+                <!-- Featured Badge (optional - for featured categories) -->
+                {% if forloop.counter <= 3 %}
+                <span class="featured-badge">Popular</span>
+                {% endif %}
+
+                <!-- Category Overlay -->
+                <div class="category-overlay">
+                    <div class="category-content">
+                        <h2 class="category-name">{{ category.name }}</h2>
+
+                        <div class="category-meta">
+                            <span class="category-count">{{ category.products.count }} Product{{ category.products.count|pluralize }}</span>
+                        </div>
+
+                        {% if category.description %}
+                        <p class="category-description">{{ category.description|truncatewords:20 }}</p>
+                        {% endif %}
+
+                        <span class="category-cta">Explore collection</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number">{{ categories.count }}</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ total_products|default:"100+" }}</div>
+                <div class="stat-label">Products</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Support</div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">📦</div>
+            <h2 class="empty-title">No Categories Yet</h2>
+            <p class="empty-description">We're currently building our category collection. Check back soon!</p>
+            <a href="{% url 'shop:landing_page' %}" class="empty-action">Back to Home</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

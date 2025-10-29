@@ -1,0 +1,439 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}All Products - MEDUSA STORE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* Override container padding for this page */
+    .container {
+        max-width: 1400px;
+    }
+
+    .all-products-layout {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 4rem;
+        padding: 3rem 0;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+        position: sticky;
+        top: 100px;
+        align-self: start;
+    }
+
+    .sidebar h3 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #71717a;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .sort-options {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sort-option {
+        margin-bottom: 0.75rem;
+    }
+
+    .sort-option a {
+        color: #71717a;
+        text-decoration: none;
+        font-size: 0.9375rem;
+        transition: color 0.2s;
+        display: block;
+        padding: 0.25rem 0;
+    }
+
+    .sort-option a:hover {
+        color: #18181b;
+    }
+
+    .sort-option a.active {
+        color: #18181b;
+        font-weight: 500;
+    }
+
+    /* Main Content */
+    .main-content h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 3rem;
+        letter-spacing: -0.02em;
+    }
+
+    /* Products Grid */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 2rem;
+    }
+
+    .product-card {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transition: transform 0.2s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+    }
+
+    .product-image-wrapper {
+        position: relative;
+        width: 100%;
+        height: 380px;
+        background: #f8f9fa;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+
+    .product-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: scale-down;
+        background: white;
+    }
+
+    /* Discount Badge */
+    .discount-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: #ef4444;
+        color: white;
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        z-index: 10;
+    }
+
+    .product-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 1rem;
+    }
+
+    .product-name {
+        font-size: 0.9375rem;
+        font-weight: 400;
+        color: #18181b;
+        flex: 1;
+        line-height: 1.4;
+    }
+
+    .product-price {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.25rem;
+        white-space: nowrap;
+    }
+
+    .price-current {
+        font-size: 0.9375rem;
+        color: #18181b;
+        font-weight: 500;
+    }
+
+    .price-original {
+        font-size: 0.8125rem;
+        color: #71717a;
+        text-decoration: line-through;
+    }
+
+    .price-discount {
+        color: #ef4444;
+    }
+
+    /* Empty State */
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 4rem 1rem;
+        color: #71717a;
+    }
+
+    .empty-state p {
+        font-size: 1.125rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state a {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* Tablet - Large */
+    @media (max-width: 1200px) {
+        .all-products-layout {
+            gap: 3rem;
+            padding: 2.5rem 0;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-image-wrapper {
+            height: 340px;
+        }
+    }
+
+    /* Tablet - Medium */
+    @media (max-width: 900px) {
+        .all-products-layout {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 2rem 1rem;
+        }
+
+        .sidebar {
+            position: static;
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e4e4e7;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            font-size: 0.8125rem;
+        }
+
+        .sort-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .sort-option a {
+            padding: 0.5rem 0.75rem;
+            background: white;
+            border: 1px solid #e4e4e7;
+            border-radius: 0.375rem;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        .sort-option a.active {
+            background: #18181b;
+            color: white;
+            border-color: #18181b;
+        }
+
+        .sort-option a:hover {
+            background: #f4f4f5;
+            border-color: #d4d4d8;
+        }
+
+        .sort-option a.active:hover {
+            background: #18181b;
+            border-color: #18181b;
+        }
+
+        .main-content h1 {
+            font-size: 1.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .product-image-wrapper {
+            height: 280px;
+        }
+    }
+
+    /* Mobile - Large */
+    @media (max-width: 640px) {
+        .all-products-layout {
+            padding: 1.5rem 1rem;
+            gap: 1.5rem;
+        }
+
+        .sidebar {
+            padding: 1.25rem;
+        }
+
+        .sort-options {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .sort-option a {
+            padding: 0.75rem 1rem;
+            font-size: 0.9375rem;
+        }
+
+        .main-content h1 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .product-image-wrapper {
+            height: 240px;
+        }
+
+        .discount-badge {
+            top: 0.75rem;
+            right: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8125rem;
+        }
+
+        .product-name,
+        .price-current {
+            font-size: 0.875rem;
+        }
+
+        .price-original {
+            font-size: 0.75rem;
+        }
+    }
+
+    /* Mobile - Small */
+    @media (max-width: 480px) {
+        .all-products-layout {
+            padding: 1rem 0.75rem;
+        }
+
+        .sidebar {
+            padding: 1rem;
+            margin: 0 -0.75rem;
+            border-radius: 0;
+            border-left: none;
+            border-right: none;
+        }
+
+        .main-content h1 {
+            font-size: 1.375rem;
+            margin-bottom: 1.25rem;
+            padding: 0 0.25rem;
+        }
+
+        .products-grid {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .product-image-wrapper {
+            height: 320px;
+        }
+
+        .discount-badge {
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+        }
+    }
+
+    /* Touch device optimizations */
+    @media (hover: none) and (pointer: coarse) {
+        .sort-option a {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-card:hover {
+            transform: none;
+        }
+
+        .product-card:active {
+            opacity: 0.7;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="all-products-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h3>Sort by</h3>
+            <ul class="sort-options">
+                <li class="sort-option">
+                    <a href="?sort=latest" class="{% if current_sort == 'latest' %}active{% endif %}">Latest Arrivals</a>
+                </li>
+                <li class="sort-option">
+                    <a href="?sort=price_low" class="{% if current_sort == 'price_low' %}active{% endif %}">Price: Low → High</a>
+                </li>
+                <li class="sort-option">
+                    <a href="?sort=price_high" class="{% if current_sort == 'price_high' %}active{% endif %}">Price: High → Low</a>
+                </li>
+                <li class="sort-option">
+                    <a href="?sort=name" class="{% if current_sort == 'name' %}active{% endif %}">Name: A to Z</a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h1>All products</h1>
+
+            <div class="products-grid">
+                {% for product in products %}
+                <a href="{% url 'shop:product_detail' product.pk %}" class="product-card">
+                    <div class="product-image-wrapper">
+                        {% if product.discount_percentage %}
+                        <div class="discount-badge">-{{ product.discount_percentage | floatformat:"-2" }}%</div>
+                        {% endif %}
+
+                        {% if product.get_main_image %}
+                        <img src="{{ product.get_main_image.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=500&fit=crop" alt="No image">
+                        {% endif %}
+                    </div>
+
+                    <div class="product-info">
+                        <div class="product-name">{{ product.name }}</div>
+                        <div class="product-price">
+                            {% if product.has_discount %}
+                                <span class="price-current price-discount">€{{ product.get_discounted_price|floatformat:"-2" }}</span>
+                                <span class="price-original">€{{ product.price|floatformat:"-2" }}</span>
+                            {% else %}
+                                <span class="price-current">€{{ product.price|floatformat:"-2" }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="empty-state">
+                    <p>No products available yet.</p>
+                    <a href="{% url 'shop:landing_page' %}">Back to Home</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

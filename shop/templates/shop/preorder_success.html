@@ -1,0 +1,28 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Pre-Order Successful{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <div style="font-size: 4rem; color: #28a745;">✓</div>
+    <h1 style="color: #28a745;">Pre-Order Successful!</h1>
+
+    <div style="background: #f8f9fa; padding: 2rem; border-radius: 8px; margin: 2rem 0; text-align: left;">
+        <h3>Order Details:</h3>
+        <p><strong>Product:</strong> {{ preorder.product.name }}</p>
+        <p><strong>Quantity:</strong> {{ preorder.quantity }}</p>
+        <p><strong>Total:</strong> ${{ preorder.get_total_price }}</p>
+        <hr style="margin: 1rem 0;">
+        <p><strong>Name:</strong> {{ preorder.name }}</p>
+        <p><strong>Phone:</strong> {{ preorder.phone_number }}</p>
+        <p><strong>Address:</strong> {{ preorder.address }}</p>
+    </div>
+
+    <p style="color: #666;">We will contact you at <strong>{{ preorder.phone_number }}</strong> when the product is ready for delivery.</p>
+
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'shop:landing_page' %}" class="btn">Back to Home</a>
+        <a href="{% url 'shop:all_products' %}" class="btn" style="margin-left: 1rem;">Continue Shopping</a>
+    </div>
+</div>
+{% endblock %}

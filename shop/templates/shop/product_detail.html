@@ -1,0 +1,457 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.name }} - MEDUSA STORE{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+    /* Thumbnail Images - Left Side */
+    .thumbnail-gallery {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .thumbnail {
+        width: 100px;
+        height: 100px;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.375rem;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+    .thumbnail:hover,
+    .thumbnail.active {
+        border-color: #18181b;
+    }
+
+    .thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Main Image - Center */
+    .main-image-container {
+        background: #f8f9fa;
+        border-radius: 0.5rem;
+        height: fit-content;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+        background-color: white;
+    }
+
+    .main-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        width: 500px;
+        height: 500px;
+    }
+
+    /* Product Info - Right Side */
+    .product-info-panel {
+        padding: 2rem 0;
+    }
+
+    .product-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        letter-spacing: -0.02em;
+    }
+
+    .product-description {
+        color: #71717a;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+
+    /* Size Selector */
+    .selector-section {
+        margin-bottom: 2rem;
+    }
+
+    .selector-label {
+        font-weight: 600;
+        font-size: 0.875rem;
+        margin-bottom: 0.75rem;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .size-options,
+    .color-options {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .size-option,
+    .color-option {
+        padding: 0.75rem 1.5rem;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+        background: white;
+    }
+
+    .size-option:hover,
+    .color-option:hover {
+        border-color: #18181b;
+    }
+
+    .size-option.selected,
+    .color-option.selected {
+        background: #18181b;
+        color: white;
+        border-color: #18181b;
+    }
+
+    /* Price */
+    .product-price {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 2rem 0;
+    }
+
+    /* Add to Cart Button */
+    .add-to-cart-btn {
+        width: 100%;
+        padding: 1rem;
+        background: #18181b;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .add-to-cart-btn:hover {
+        background: #27272a;
+    }
+
+    .add-to-cart-btn:disabled {
+        background: #a1a1aa;
+        cursor: not-allowed;
+    }
+
+    .preorder-btn {
+        width: 100%;
+        padding: 1rem;
+        background: white;
+        color: #18181b;
+        border: 1px solid #18181b;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+        margin-top: 0.75rem;
+    }
+
+    .preorder-btn:hover {
+        background: #18181b;
+        color: white;
+    }
+
+    /* Product Tabs */
+    .product-tabs {
+        margin-top: 3rem;
+        border-top: 1px solid #e4e4e7;
+    }
+
+    .tab-buttons {
+        display: flex;
+        gap: 2rem;
+        border-bottom: 1px solid #e4e4e7;
+    }
+
+    .tab-button {
+        padding: 1rem 0;
+        background: none;
+        border: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        color: #71717a;
+        position: relative;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .tab-button.active {
+        color: #18181b;
+    }
+
+    .tab-button.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #18181b;
+    }
+
+    .tab-content {
+        padding: 2rem 0;
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .info-label {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #18181b;
+    }
+
+    .info-value {
+        color: #71717a;
+        font-size: 0.875rem;
+    }
+
+    .stock-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #d1fae5;
+        color: #065f46;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+
+    .stock-status.out-of-stock {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .stock-status.preorder {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .product-detail-container {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .thumbnail-gallery {
+            flex-direction: row;
+            overflow-x: auto;
+        }
+
+        .main-image-container {
+            height: 500px;
+        }
+    }
+        .product-detail-container {
+        display: grid;
+        grid-template-columns: 100px 1fr 500px;
+        gap: 2rem;
+        padding: 2rem 0;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="product-detail-container">
+        <!-- Thumbnail Gallery - Left -->
+        <div class="thumbnail-gallery">
+            {% if product.images.all %}
+                {% for image in product.images.all %}
+                <div class="thumbnail {% if forloop.first %}active{% endif %}" onclick="changeMainImage('{{ image.image.url }}', this)">
+                    <img src="{{ image.image.url }}" alt="{{ product.name }}">
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="thumbnail active">
+                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop" alt="No image">
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Main Image - Center -->
+        <div class="main-image-container">
+            {% if product.get_main_image %}
+            <img id="mainImage" src="{{ product.get_main_image.image.url }}" alt="{{ product.name }}">
+            {% else %}
+            <img id="mainImage" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=800&fit=crop" alt="No image">
+            {% endif %}
+        </div>
+
+        <!-- Product Info - Right -->
+        <div class="product-info-panel">
+            <h1 class="product-title">{{ product.name }}</h1>
+
+            <p class="product-description">{{ product.description }}</p>
+
+            <!-- Price -->
+            <div class="product-price">EGP {{ product.price }}</div>
+
+            <!-- Stock Status and Buttons -->
+            {% if product.in_stock %}
+                <!-- Product is IN STOCK -->
+                {% if product.stock <= 5 %}
+                <div class="stock-status" style="background: #fef3c7; color: #92400e;">
+                    ⚠ Only {{ product.stock }} left in stock!
+                </div>
+                {% else %}
+                <div class="stock-status">
+                    ✓ In Stock ({{ product.stock }} available)
+                </div>
+                {% endif %}
+
+                <!-- Add to Cart Button (only when in stock) -->
+                <form action="{% url 'shop:add_to_cart' product.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="add-to-cart-btn">Add to Cart</button>
+                </form>
+
+            {% else %}
+                <!-- Product is OUT OF STOCK -->
+                <div class="stock-status out-of-stock">
+                    ✗ Out of Stock
+                </div>
+
+                {% if product.available_for_preorder %}
+                    <!-- Pre-order is available -->
+                    <div class="stock-status preorder" style="margin-top: 0.5rem;">
+                        ⏰ Available for Pre-Order
+                    </div>
+                    <a href="{% url 'shop:preorder_product' product.pk %}" class="add-to-cart-btn" style="text-decoration: none; display: block; text-align: center;">Pre-Order Now</a>
+                {% else %}
+                    <!-- Neither in stock nor available for pre-order -->
+                    <button class="add-to-cart-btn" disabled>Unavailable</button>
+                {% endif %}
+            {% endif %}
+
+            <!-- Product Tabs -->
+            <div class="product-tabs">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchTab(event, 'info')">Product Information</button>
+                    <button class="tab-button" onclick="switchTab(event, 'shipping')">Shipping & Returns</button>
+                </div>
+
+                <div id="info" class="tab-content active">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Material</span>
+                            <span class="info-value">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Weight</span>
+                            <span class="info-value">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Country of origin</span>
+                            <span class="info-value">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Dimensions</span>
+                            <span class="info-value">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Type</span>
+                            <span class="info-value">-</span>
+                        </div>
+                        {% if product.category %}
+                        <div class="info-item">
+                            <span class="info-label">Category</span>
+                            <span class="info-value">
+                                <a href="{% url 'shop:products_by_category' product.category.slug %}" style="color: #71717a; text-decoration: none;">{{ product.category.name }}</a>
+                            </span>
+                        </div>
+                        {% endif %}
+                        {% if product.brand %}
+                        <div class="info-item">
+                            <span class="info-label">Brand</span>
+                            <span class="info-value">
+                                <a href="{% url 'shop:products_by_brand' product.brand.slug %}" style="color: #71717a; text-decoration: none;">{{ product.brand.name }}</a>
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div id="shipping" class="tab-content">
+                    <p style="color: #71717a; line-height: 1.6;">
+                        Free shipping on orders over EGP 50. Standard delivery takes 3-5 business days.
+                        Returns accepted within 30 days of purchase.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function changeMainImage(imageUrl, thumbnail) {
+    document.getElementById('mainImage').src = imageUrl;
+
+    // Update active thumbnail
+    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+    thumbnail.classList.add('active');
+}
+
+function selectSize(element) {
+    document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('selected'));
+    element.classList.add('selected');
+}
+
+function selectColor(element) {
+    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+    element.classList.add('selected');
+}
+
+function switchTab(event, tabId) {
+    // Update buttons
+    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    // Update content
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+}
+</script>
+{% endblock %}

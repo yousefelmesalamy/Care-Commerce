@@ -1,0 +1,569 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Cart - MEDUSA STORE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .cart-container {
+        display: grid;
+        grid-template-columns: 1fr 450px;
+        gap: 4rem;
+        padding: 3rem 0;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Sign In Section */
+    .signin-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .signin-text h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .signin-text p {
+        color: #71717a;
+        font-size: 0.9375rem;
+    }
+
+    .signin-btn {
+        padding: 0.75rem 2rem;
+        background: white;
+        color: #18181b;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    /* Cart Items */
+    .cart-items h2 {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+    }
+
+    .cart-table {
+        width: 100%;
+    }
+
+    .cart-table-header {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e4e4e7;
+        margin-bottom: 1.5rem;
+    }
+
+    .cart-table-header span {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #71717a;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 2rem;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid #f1f5f9;
+        align-items: center;
+    }
+
+    .item-info {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+    }
+
+    .item-image {
+        width: 100px;
+        height: 100px;
+        background: #f8f9fa;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .item-details h3 {
+        font-size: 0.9375rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .item-meta {
+        color: #71717a;
+        font-size: 0.875rem;
+    }
+
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .qty-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #e4e4e7;
+        background: white;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .qty-btn:hover {
+        border-color: #18181b;
+    }
+
+    .qty-display {
+        min-width: 40px;
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .item-price {
+        font-size: 0.9375rem;
+    }
+
+    .original-price {
+        text-decoration: line-through;
+        color: #a1a1aa;
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+    }
+
+    .discounted-price {
+        color: #dc2626;
+        font-weight: 600;
+    }
+
+    .item-total {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    .item-total-price {
+        font-weight: 600;
+        font-size: 0.9375rem;
+    }
+
+    .remove-btn {
+        background: none;
+        border: none;
+        color: #71717a;
+        cursor: pointer;
+        font-size: 1.25rem;
+        padding: 0;
+    }
+
+    .remove-btn:hover {
+        color: #dc2626;
+    }
+
+    /* Summary Panel */
+    .summary-panel {
+        position: sticky;
+        top: 100px;
+        align-self: start;
+    }
+
+    .summary-panel h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .promo-code-section {
+        margin-bottom: 2rem;
+    }
+
+    .promo-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .promo-form {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .promo-input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+    }
+
+    .promo-input:focus {
+        outline: none;
+        border-color: #18181b;
+    }
+
+    .apply-btn {
+        padding: 0.75rem 1.5rem;
+        background: #18181b;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .apply-btn:hover {
+        background: #27272a;
+    }
+
+    .promo-applied {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background: #d1fae5;
+        border: 1px solid #a7f3d0;
+        border-radius: 0.25rem;
+        margin-top: 0.5rem;
+    }
+
+    .promo-applied span {
+        color: #065f46;
+        font-weight: 500;
+        font-size: 0.875rem;
+    }
+
+    .remove-promo-btn {
+        background: none;
+        border: none;
+        color: #065f46;
+        cursor: pointer;
+        font-size: 1.25rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        font-size: 0.9375rem;
+    }
+
+    .summary-row.total {
+        border-top: 1px solid #e4e4e7;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .summary-label {
+        color: #71717a;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-icon {
+        width: 16px;
+        height: 16px;
+        background: #e4e4e7;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: #71717a;
+        cursor: help;
+    }
+
+    .discount-amount {
+        color: #dc2626;
+    }
+
+    .checkout-btn {
+        width: 100%;
+        padding: 1rem;
+        background: #18181b;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .checkout-btn:hover {
+        background: #27272a;
+    }
+
+    .preorder-btn {
+        width: 100%;
+        padding: 1rem;
+        background: white;
+        color: #18181b;
+        border: 1px solid #18181b;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 0.75rem;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+
+    .preorder-btn:hover {
+        background: #f8f9fa;
+    }
+
+    /* Empty Cart */
+    .empty-cart {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 4rem 0;
+    }
+
+    .empty-cart h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #71717a;
+    }
+
+    .continue-shopping {
+        padding: 0.875rem 2rem;
+        background: #18181b;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .cart-container {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-panel {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .cart-table-header {
+            display: none;
+        }
+
+        .cart-item {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .item-info {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+     .cart-container {
+        display: grid;
+        grid-template-columns: 1fr 450px;
+        gap: 4rem;
+        padding: 3rem 0;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if cart_items %}
+    <div class="cart-container">
+        <!-- Left: Cart Items -->
+        <div class="cart-items">
+            <!-- Sign In Section -->
+            <div class="signin-section">
+                <div class="signin-text">
+                    <h3>Already have an account?</h3>
+                    <p>Sign in for a better experience.</p>
+                </div>
+                <a href="#" class="signin-btn">Sign in</a>
+            </div>
+
+            <h2>Cart</h2>
+
+            <div class="cart-table">
+                <div class="cart-table-header">
+                    <span>Item</span>
+                    <span>Quantity</span>
+                    <span>Price</span>
+                    <span>Total</span>
+                </div>
+
+                {% for item in cart_items %}
+                <div class="cart-item">
+                    <div class="item-info">
+                        <div class="item-image">
+                            {% if item.product.get_main_image %}
+                            <img src="{{ item.product.get_main_image.image.url }}" alt="{{ item.product.name }}">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop" alt="No image">
+                            {% endif %}
+                        </div>
+                        <div class="item-details">
+                            <h3>{{ item.product.name }}</h3>
+                            {% if item.product.category %}
+                            <p class="item-meta">Category: {{ item.product.category.name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="quantity-control">
+                        <form action="{% url 'shop:update_cart' item.pk %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="decrease">
+                            <button type="submit" class="qty-btn">−</button>
+                        </form>
+
+                        <span class="qty-display">{{ item.quantity }}</span>
+
+                        <form action="{% url 'shop:update_cart' item.pk %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="increase">
+                            <button type="submit" class="qty-btn">+</button>
+                        </form>
+                    </div>
+
+                    <div class="item-price">
+                        {% if item.product.has_discount %}
+                        <span class="original-price">€{{ item.product.price | floatformat:"-2" }}</span>
+                        <span class="discounted-price">€{{ item.product.get_discounted_price | floatformat:"-2" }}</span>
+                        {% else %}
+                        <span>€{{ item.product.price | floatformat:"-2" }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="item-total">
+                        <span class="item-total-price">€{{ item.get_total_price | floatformat:"-2" }}</span>
+                        <form action="{% url 'shop:update_cart' item.pk %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove">
+                            <button type="submit" class="remove-btn" title="Remove item">🗑</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right: Summary -->
+        <div class="summary-panel">
+            <h2>Summary</h2>
+
+            <!-- Promo Code Section -->
+            <div class="promo-code-section">
+                <label class="promo-label">
+                    Gift card or discount code?
+                    <span class="info-icon" title="Enter your promo code">ℹ</span>
+                </label>
+
+                {% if promo_code %}
+                <div class="promo-applied">
+                    <span>✓ {{ promo_code.code }} applied</span>
+                    <form action="{% url 'shop:remove_promo_code' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="remove-promo-btn">×</button>
+                    </form>
+                </div>
+                {% else %}
+                <form action="{% url 'shop:apply_promo_code' %}" method="post" class="promo-form">
+                    {% csrf_token %}
+                    <input type="text" name="promo_code" class="promo-input" placeholder="Please enter code" required>
+                    <button type="submit" class="apply-btn">Apply</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- Summary Details -->
+            <div class="summary-row">
+                <span class="summary-label">
+                    Subtotal
+                    <span class="info-icon" title="Total before discounts">ℹ</span>
+                </span>
+                <span>€{{ subtotal  | floatformat:"-2"}}</span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Shipping</span>
+                <span>€{{ shipping | floatformat:"-2" }}</span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">
+                    Taxes
+                    <span class="info-icon" title="Tax information">ℹ</span>
+                </span>
+                <span>€{{ taxes  | floatformat:"-2" }}</span>
+            </div>
+
+            {% if promo_discount > 0 %}
+            <div class="summary-row">
+                <span class="summary-label">Promo Discount</span>
+                <span class="discount-amount">-€{{ promo_discount | floatformat:"-2"  }}</span>
+            </div>
+            {% endif %}
+
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>€{{ total | floatformat:"-2" }}</span>
+            </div>
+
+            <a href="{% url 'shop:checkout_page' %}" class="checkout-btn">Go to checkout</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <h2>Your cart is empty</h2>
+        <p style="color: #71717a; margin-bottom: 2rem;">Add some products to get started!</p>
+        <a href="{% url 'shop:all_products' %}" class="continue-shopping">Continue Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

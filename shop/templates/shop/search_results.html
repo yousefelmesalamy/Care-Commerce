@@ -1,0 +1,117 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Search Results - MEDUSA STORE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .search-header {
+        margin: 2rem 0;
+    }
+
+    .search-header h1 {
+        font-size: 1.875rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .search-info {
+        color: #71717a;
+        font-size: 0.9375rem;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .product-card {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transition: transform 0.2s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+    }
+
+    .product-image-wrapper {
+        position: relative;
+        width: 100%;
+        height: 400px;
+        background: #f8f9fa;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+
+    .product-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+    }
+
+    .product-name {
+        font-size: 0.9375rem;
+        font-weight: 400;
+        color: #18181b;
+        flex: 1;
+    }
+
+    .product-price {
+        font-size: 0.9375rem;
+        color: #71717a;
+        white-space: nowrap;
+        margin-left: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="search-header">
+        <h1>Search Results</h1>
+        <p class="search-info">
+            {% if query %}
+                Found {{ result_count }} result{{ result_count|pluralize }} for "{{ query }}"
+            {% else %}
+                Please enter a search term
+            {% endif %}
+        </p>
+    </div>
+
+    {% if products %}
+    <div class="products-grid">
+        {% for product in products %}
+        <a href="{% url 'shop:product_detail' product.pk %}" class="product-card">
+            <div class="product-image-wrapper">
+                {% if product.get_main_image %}
+                <img src="{{ product.get_main_image.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=500&fit=crop" alt="{{ product.name }}">
+                {% endif %}
+            </div>
+
+            <div class="product-info">
+                <div class="product-name">{{ product.name }}</div>
+                <div class="product-price">€{{ product.price }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% elif query %}
+    <div style="text-align: center; padding: 4rem 0; color: #71717a;">
+        <p style="font-size: 1.125rem;">No products found matching your search.</p>
+        <a href="{% url 'shop:all_products' %}" style="color: #3b82f6; text-decoration: none; margin-top: 1rem; display: inline-block;">Browse all products</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
